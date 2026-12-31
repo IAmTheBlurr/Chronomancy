@@ -60,13 +60,20 @@ class Chronomancy:
         Returns:
             The new return value of the argument passed in the method from the calling frame.
 
+        Raises:
+            ValueError: If the calling frame has no readable argument list.
+
         """
         arguments = re.compile('\\(.*\\)')
 
         # The setup to gain access to the calling frames method call.
-        calling_code = self.anchor_frame.code_context[0].strip('\n')
+        context = self.anchor_frame.code_context
+        match = arguments.search(context[0]) if context else None
+        if match is None:
+            raise ValueError("Cannot recall argument list from the calling frame")
+
         calling_locals = self.anchor_frame.frame.f_locals
-        target_call = arguments.search(calling_code)[0].strip('\\(').strip('\\)').split(', ')[target_argument_pos]
+        target_call = match.group().strip('\\(').strip('\\)').split(', ')[target_argument_pos]
 
         # Get a list of the complete dot notation call chain from the calling frames method argument list
         target_call_attrs = target_call.split('.')

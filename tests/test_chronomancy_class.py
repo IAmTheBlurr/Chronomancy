@@ -1,4 +1,5 @@
 """ Tests for the chronomancy module | test_chronomancy_class.py"""
+import inspect
 from time import sleep
 from unittest import TestCase
 
@@ -11,6 +12,14 @@ class TestChronomancyClass(TestCase):
     def setUp(self):
         """ Setup the test class instance. """
         self.rando = RandoHelper()
+
+    def test_arcane_recall_without_a_complete_call(self):
+        chronomancy = Chronomancy()
+        for context in (None, [], ['value = 42'], ['self.wait_until(']):
+            with self.subTest(context=context):
+                chronomancy.anchor_frame = inspect.stack()[0]._replace(code_context=context)
+                with self.assertRaisesRegex(ValueError, 'argument list'):
+                    chronomancy.arcane_recall()
 
     def becomes_expected(self, current_value, expected_value, target_arg_pos: int = 0) -> bool:
         """
